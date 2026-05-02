@@ -26,3 +26,5 @@ En cas de problème :
 1. Identifiez le service concerné par l'erreur.
 2. Filtrez les logs dans la console Firebase via les préfixes `[SERVICE-NAME]`.
 3. Chaque dossier de service est auto-contenu avec ses propres types et logique.
+
+OK OK
