@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue';
 import ProductCard from './ProductCard.vue';
 import { productService, type Product } from '../services/productService';
+import BaseSelect from './ui/BaseSelect.vue';
 
 const products = ref<Product[]>([]);
 const isLoading = ref(true);
@@ -27,20 +28,20 @@ onMounted(async () => {
     <div class="catalog-header">
       <h2>Marché des récoltes</h2>
       <div class="filters">
-        <select>
+        <BaseSelect model-value="">
           <option>Toutes les régions</option>
           <option>Kara</option>
           <option>Savanes</option>
           <option>Centrale</option>
           <option>Plateaux</option>
           <option>Maritime</option>
-        </select>
-        <select>
+        </BaseSelect>
+        <BaseSelect model-value="">
           <option>Toutes les catégories</option>
           <option>Céréales</option>
           <option>Tubercules</option>
           <option>Légumineuses</option>
-        </select>
+        </BaseSelect>
       </div>
     </div>
     
@@ -98,17 +99,8 @@ onMounted(async () => {
   gap: 1rem;
 }
 
-select {
-  padding: 0.6rem 1rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  font-family: var(--font-body);
-  color: var(--text-muted);
-}
-
-select:focus-visible {
-  border-color: var(--primary);
+.filters :deep(.ui-select) {
+  min-width: 190px;
 }
 
 .product-grid {

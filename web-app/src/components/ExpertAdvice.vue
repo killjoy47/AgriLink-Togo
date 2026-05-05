@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import BaseModal from './ui/BaseModal.vue';
 import BaseButton from './ui/BaseButton.vue';
+import BaseInput from './ui/BaseInput.vue';
 
 const advices = ref([
   {
@@ -76,7 +77,7 @@ const showQuestionForm = ref(false);
         <h2>Quelle est votre question ?</h2>
         <div class="form-group">
           <label>Sujet</label>
-          <input type="text" placeholder="Ex: Taches jaunes sur mes feuilles de maïs" />
+          <BaseInput type="text" placeholder="Ex: Taches jaunes sur mes feuilles de maïs" />
         </div>
         <div class="form-group">
           <label>Description détaillée</label>
@@ -256,7 +257,7 @@ const showQuestionForm = ref(false);
   color: var(--primary);
 }
 
-input, textarea {
+textarea {
   width: 100%;
   padding: 12px;
   border: 1px solid var(--border);
@@ -265,7 +266,6 @@ input, textarea {
   color: var(--text);
 }
 
-input:focus-visible,
 textarea:focus-visible {
   border-color: var(--primary);
 }

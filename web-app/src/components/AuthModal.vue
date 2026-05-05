@@ -5,6 +5,7 @@ import type { ConfirmationResult } from 'firebase/auth';
 import BaseModal from './ui/BaseModal.vue';
 import BaseButton from './ui/BaseButton.vue';
 import BaseInput from './ui/BaseInput.vue';
+import FormMessage from './ui/FormMessage.vue';
 
 const emit = defineEmits(['close', 'success']);
 
@@ -99,7 +100,7 @@ const handleVerifyOtp = async () => {
           />
         </div>
 
-        <p v-if="error" class="error-msg">{{ error }}</p>
+        <FormMessage v-if="error" variant="error">{{ error }}</FormMessage>
 
         <div id="recaptcha-container"></div>
 
@@ -236,10 +237,7 @@ label {
   align-items: center;
 }
 
-.error-msg {
-  color: #e74c3c;
-  font-size: 0.85rem;
-  margin-bottom: 15px;
+.auth-body :deep(.ui-message) {
   text-align: center;
 }
 

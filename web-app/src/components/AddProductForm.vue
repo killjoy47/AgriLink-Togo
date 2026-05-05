@@ -4,6 +4,7 @@ import { productService } from '../services/productService';
 import BaseModal from './ui/BaseModal.vue';
 import BaseButton from './ui/BaseButton.vue';
 import BaseInput from './ui/BaseInput.vue';
+import BaseSelect from './ui/BaseSelect.vue';
 
 const emit = defineEmits(['close', 'added']);
 
@@ -80,23 +81,23 @@ const handleSubmit = async () => {
 
           <div class="form-group">
             <label>Catégorie</label>
-            <select v-model="form.category">
+            <BaseSelect v-model="form.category">
               <option>Céréales</option>
               <option>Tubercules</option>
               <option>Légumineuses</option>
               <option>Fruits & Légumes</option>
-            </select>
+            </BaseSelect>
           </div>
 
           <div class="form-group">
             <label>Région</label>
-            <select v-model="form.location">
+            <BaseSelect v-model="form.location">
               <option>Maritime</option>
               <option>Plateaux</option>
               <option>Centrale</option>
               <option>Kara</option>
               <option>Savanes</option>
-            </select>
+            </BaseSelect>
           </div>
 
           <div class="form-group">
@@ -106,12 +107,12 @@ const handleSubmit = async () => {
 
           <div class="form-group">
             <label>Unité</label>
-            <select v-model="form.unit">
+            <BaseSelect v-model="form.unit">
               <option>sacs</option>
               <option>kg</option>
               <option>tonnes</option>
               <option>unités</option>
-            </select>
+            </BaseSelect>
           </div>
 
           <div class="form-group full">
@@ -188,20 +189,6 @@ label {
   font-weight: 600;
   color: var(--primary);
   margin-bottom: 0.5rem;
-}
-
-select {
-  width: 100%;
-  padding: 0.8rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  font-family: var(--font-body);
-  background: var(--surface);
-  color: var(--text);
-}
-
-select:focus-visible {
-  border-color: var(--primary);
 }
 
 .file-upload {
