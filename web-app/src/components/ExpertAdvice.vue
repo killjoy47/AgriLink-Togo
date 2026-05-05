@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import BaseModal from './ui/BaseModal.vue';
+import BaseButton from './ui/BaseButton.vue';
 
 const advices = ref([
   {
@@ -30,7 +32,7 @@ const showQuestionForm = ref(false);
         <h1>Conseils d'Experts</h1>
         <p>Recevez des réponses personnalisées pour vos cultures en moins de 24h.</p>
       </div>
-      <button class="btn-stitched" @click="showQuestionForm = true">+ Poser une question</button>
+      <BaseButton variant="primary" @click="showQuestionForm = true">+ Poser une question</BaseButton>
     </div>
 
     <div class="content-grid">
@@ -69,7 +71,7 @@ const showQuestionForm = ref(false);
     </div>
 
     <!-- Modal Question -->
-    <div v-if="showQuestionForm" class="modal-overlay" @click.self="showQuestionForm = false">
+    <BaseModal v-if="showQuestionForm" max-width="540px" @close="showQuestionForm = false">
       <div class="stitched-card modal-content">
         <h2>Quelle est votre question ?</h2>
         <div class="form-group">
@@ -85,11 +87,11 @@ const showQuestionForm = ref(false);
           <div class="upload-area">📸 Cliquez pour ajouter une photo</div>
         </div>
         <div class="actions">
-          <button class="btn-secondary" @click="showQuestionForm = false">Annuler</button>
-          <button class="btn-stitched">Envoyer la question</button>
+          <BaseButton variant="ghost" @click="showQuestionForm = false">Annuler</BaseButton>
+          <BaseButton variant="primary">Envoyer la question</BaseButton>
         </div>
       </div>
-    </div>
+    </BaseModal>
   </div>
 </template>
 
@@ -109,8 +111,10 @@ const showQuestionForm = ref(false);
 }
 
 .title-stitched h1 {
-  font-size: 2.5rem;
-  color: var(--forest);
+  font-family: var(--font-heading);
+  font-weight: 300;
+  font-size: 2.8rem;
+  color: var(--primary);
   margin-bottom: 10px;
 }
 
@@ -152,9 +156,26 @@ const showQuestionForm = ref(false);
 .status-badge.warning { background: #fff8e1; color: #f57f17; }
 
 .advice-item h4 {
-  font-size: 1.2rem;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.3rem;
   margin-bottom: 10px;
-  color: var(--forest);
+  color: var(--primary);
+}
+
+.btn-text {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.btn-text:hover {
+  border-bottom-color: var(--primary);
 }
 
 .preview {
@@ -167,14 +188,17 @@ const showQuestionForm = ref(false);
 .profile-card {
   padding: 30px;
   text-align: center;
+  border: 1px solid var(--border);
+  background: white;
+  box-shadow: var(--shadow-md);
 }
 
 .avatar-stitched {
   width: 120px;
   height: 120px;
   margin: 0 auto 20px;
-  border: 3px dashed var(--sage);
-  padding: 5px;
+  border: 1px solid var(--border);
+  padding: 4px;
   border-radius: 50%;
 }
 
@@ -186,7 +210,7 @@ const showQuestionForm = ref(false);
 }
 
 .specialty {
-  color: var(--sage);
+  color: var(--secondary);
   font-weight: 600;
   margin-bottom: 20px;
 }
@@ -206,28 +230,13 @@ const showQuestionForm = ref(false);
   flex-direction: column;
 }
 
-.stat strong { font-size: 1.2rem; color: var(--forest); }
+.stat strong { font-size: 1.2rem; color: var(--primary); }
 .stat span { font-size: 0.8rem; color: var(--text-light); }
 
 .bio {
   font-size: 0.9rem;
   line-height: 1.6;
   color: var(--text-light);
-}
-
-/* Modal Styles */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(45, 90, 39, 0.4);
-  backdrop-filter: blur(5px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
 }
 
 .modal-content {
@@ -244,7 +253,7 @@ const showQuestionForm = ref(false);
   display: block;
   margin-bottom: 8px;
   font-weight: 600;
-  color: var(--forest);
+  color: var(--primary);
 }
 
 input, textarea {
@@ -253,6 +262,12 @@ input, textarea {
   border: 1px solid var(--border);
   border-radius: 8px;
   background: white;
+  color: var(--text);
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  border-color: var(--primary);
 }
 
 .upload-area {
@@ -260,7 +275,7 @@ input, textarea {
   padding: 30px;
   text-align: center;
   border-radius: 12px;
-  color: var(--text-light);
+  color: var(--text-muted);
   cursor: pointer;
 }
 
@@ -273,10 +288,12 @@ input, textarea {
 
 .btn-secondary {
   padding: 12px 24px;
-  background: none;
+  background: rgba(45, 90, 39, 0.03);
   border: 1px solid var(--border);
   border-radius: 8px;
   cursor: pointer;
+  color: var(--primary);
+  font-weight: 600;
 }
 
 @keyframes fadeIn {

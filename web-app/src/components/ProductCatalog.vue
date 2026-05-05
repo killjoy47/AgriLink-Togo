@@ -102,9 +102,13 @@ select {
   padding: 0.6rem 1rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  background: white;
+  background: var(--surface);
   font-family: var(--font-body);
   color: var(--text-muted);
+}
+
+select:focus-visible {
+  border-color: var(--primary);
 }
 
 .product-grid {

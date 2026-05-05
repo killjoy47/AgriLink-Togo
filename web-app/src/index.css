@@ -12,19 +12,34 @@
   --surface: #FFFFFF;
   --text: #1A1C19; /* Off-Black */
   --text-muted: #4A4D48;
+  --text-light: #6A6E68;
   --border: rgba(45, 90, 39, 0.1);
+  --forest: #2D5A27;
+  --sage: #8CB369;
+  --bg-soft: #F4F1E8;
+  --clay: #F4A261;
   
   /* Spacing & Borders */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-lg: 24px;
   --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 10px 30px rgba(45, 90, 39, 0.08);
   --shadow-lg: 0 20px 50px rgba(45, 90, 39, 0.12);
+  --shadow: var(--shadow-md);
   
   /* Typography */
   --font-heading: 'Calistoga', serif;
   --font-body: 'Inter', sans-serif;
+  --font-serif: 'Calistoga', serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
 
@@ -86,6 +101,32 @@ body {
   overflow-x: hidden;
 }
 
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(140, 179, 105, 0.85);
+  outline-offset: 2px;
+}
+
+.container {
+  width: min(1120px, 92%);
+  margin-inline: auto;
+}
+
 /* Animations de Reveal */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(20px); }
@@ -129,12 +170,27 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: var(--radius-md);
   font-weight: 600;
   box-shadow: var(--shadow-sm);
+  border: 1px solid transparent;
 }
 
 .btn-primary:hover {
   background-color: var(--cta-hover);
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1.5px solid var(--primary);
+  color: var(--primary);
+  padding: 0.8rem 1.5rem;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+}
+
+.btn-secondary:hover {
+  background: rgba(45, 90, 39, 0.08);
+  transform: translateY(-1px);
 }
 
 .card {

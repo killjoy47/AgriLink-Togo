@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue';
 import AddProductForm from './AddProductForm.vue';
 import { productService, type Product } from '../services/productService';
+import BaseButton from './ui/BaseButton.vue';
 
 const showAddModal = ref(false);
 const myOffers = ref<Product[]>([]);
@@ -49,7 +50,7 @@ const stats = [
       <div class="card offers-list">
         <div class="card-header">
           <h3>Mes offres en cours</h3>
-          <button class="btn-add" @click="showAddModal = true">+ Nouvelle offre</button>
+          <BaseButton class="btn-add" @click="showAddModal = true">+ Nouvelle offre</BaseButton>
         </div>
         
         <div class="table-container">
@@ -65,7 +66,7 @@ const stats = [
             </thead>
             <tbody>
               <tr v-for="offer in myOffers" :key="offer.id">
-                <td><strong>{{ offer.productName }}</strong></td>
+                <td><strong>{{ offer.productName || offer.name }}</strong></td>
                 <td>{{ offer.quantity }}</td>
                 <td>
                   <span class="status-pill" :class="offer.status === 'sold' ? 'sold' : 'active'">
@@ -73,7 +74,7 @@ const stats = [
                   </span>
                 </td>
                 <td>{{ offer.views || 0 }}</td>
-                <td><button class="btn-edit">Modifier</button></td>
+                <td><BaseButton variant="ghost" size="sm" class="btn-edit">Modifier</BaseButton></td>
               </tr>
             </tbody>
           </table>
@@ -83,7 +84,7 @@ const stats = [
       <div class="card help-card glass">
         <h3>Besoin d'un conseil ?</h3>
         <p>Un expert agronome est disponible pour répondre à vos questions sur vos cultures.</p>
-        <button class="btn-expert">Contacter un expert</button>
+        <BaseButton variant="secondary" block class="btn-expert">Contacter un expert</BaseButton>
       </div>
     </div>
 
@@ -103,6 +104,10 @@ const stats = [
 
 .welcome {
   margin-bottom: 40px;
+}
+
+.welcome p {
+  color: var(--text-muted);
 }
 
 .stats-grid {
@@ -150,11 +155,7 @@ const stats = [
 }
 
 .btn-add {
-  background: var(--primary);
-  color: white;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
+  white-space: nowrap;
 }
 
 .table-container {
@@ -177,6 +178,7 @@ th {
 td {
   padding: 1rem;
   border-bottom: 1px solid var(--border);
+  color: var(--text);
 }
 
 .status-pill {
@@ -197,10 +199,6 @@ td {
 }
 
 .btn-edit {
-  background: transparent;
-  border: 1px solid var(--border);
-  padding: 0.3rem 0.8rem;
-  border-radius: var(--radius-sm);
   font-size: 0.8rem;
 }
 
@@ -219,12 +217,7 @@ td {
 }
 
 .btn-expert {
-  width: 100%;
-  background: var(--secondary);
-  color: white;
-  padding: 0.8rem;
-  border-radius: var(--radius-md);
-  font-weight: 600;
+  margin-top: 0.5rem;
 }
 
 @media (max-width: 900px) {

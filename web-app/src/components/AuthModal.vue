@@ -2,6 +2,9 @@
 import { ref, onMounted } from 'vue';
 import { authService } from '../services/authService';
 import type { ConfirmationResult } from 'firebase/auth';
+import BaseModal from './ui/BaseModal.vue';
+import BaseButton from './ui/BaseButton.vue';
+import BaseInput from './ui/BaseInput.vue';
 
 const emit = defineEmits(['close', 'success']);
 
@@ -58,7 +61,7 @@ const handleVerifyOtp = async () => {
 </script>
 
 <template>
-  <div class="modal-overlay" @click.self="emit('close')">
+  <BaseModal max-width="420px" @close="emit('close')">
     <div class="auth-card">
       <button class="close-btn" @click="emit('close')">&times;</button>
       
@@ -74,7 +77,7 @@ const handleVerifyOtp = async () => {
           <label>Numéro de téléphone</label>
           <div class="phone-input-wrapper">
             <span class="prefix">+228</span>
-            <input 
+            <BaseInput
               v-model="phoneNumber" 
               type="tel" 
               placeholder="90 00 00 00"
@@ -86,7 +89,7 @@ const handleVerifyOtp = async () => {
         <!-- Étape 2 : Code de vérification -->
         <div v-if="step === 'code'" class="form-group">
           <label>Code reçu par SMS</label>
-          <input 
+          <BaseInput
             v-model="verificationCode" 
             type="text" 
             maxlength="6" 
@@ -100,14 +103,16 @@ const handleVerifyOtp = async () => {
 
         <div id="recaptcha-container"></div>
 
-        <button 
-          class="btn-primary" 
+        <BaseButton 
+          variant="primary"
+          size="lg"
+          block
           :disabled="isLoading" 
           @click="step === 'phone' ? handleSendOtp() : handleVerifyOtp()"
         >
           <span v-if="isLoading" class="loader"></span>
           <span v-else>{{ step === 'phone' ? 'Envoyer le code' : 'Confirmer' }}</span>
-        </button>
+        </BaseButton>
       </div>
 
       <div class="auth-footer">
@@ -115,33 +120,13 @@ const handleVerifyOtp = async () => {
         <p v-else>AgriLink Togo : Modernisons l'agriculture ensemble.</p>
       </div>
     </div>
-  </div>
+  </BaseModal>
 </template>
 
 <style scoped>
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(45, 90, 39, 0.4);
-  backdrop-filter: blur(8px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 2000;
-  animation: fadeIn 0.3s ease;
-}
-
 .auth-card {
-  background: white;
-  width: 100%;
-  max-width: 400px;
-  border-radius: 24px;
-  padding: 40px;
+  padding: 2rem;
   position: relative;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
   animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -149,11 +134,18 @@ const handleVerifyOtp = async () => {
   position: absolute;
   top: 20px;
   right: 20px;
-  background: none;
+  background: transparent;
   border: none;
   font-size: 24px;
   color: var(--text-light);
   cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.close-btn:hover {
+  background: rgba(45, 90, 39, 0.08);
 }
 
 .auth-header {
@@ -174,7 +166,7 @@ const handleVerifyOtp = async () => {
 }
 
 .auth-header h2 {
-  color: var(--forest);
+  color: var(--primary);
   margin-bottom: 8px;
 }
 
@@ -191,39 +183,38 @@ label {
   display: block;
   font-weight: 600;
   margin-bottom: 8px;
-  color: var(--forest);
+  color: var(--primary);
   font-size: 0.9rem;
 }
 
 .phone-input-wrapper {
   display: flex;
   align-items: center;
-  border: 2px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
   transition: all 0.3s ease;
 }
 
 .phone-input-wrapper:focus-within {
-  border-color: var(--sage);
-  box-shadow: 0 0 0 4px rgba(140, 179, 105, 0.1);
+  border-color: var(--primary);
 }
 
 .prefix {
   background: var(--bg-soft);
   padding: 12px 15px;
-  color: var(--forest);
+  color: var(--primary);
   font-weight: 700;
   border-right: 1px solid var(--border);
 }
 
-input {
+.phone-input-wrapper :deep(.ui-input) {
   flex: 1;
   padding: 12px 15px;
   border: none;
   outline: none;
   font-size: 1rem;
-  width: 100%;
+  border-radius: 0;
 }
 
 .otp-input {
@@ -231,33 +222,18 @@ input {
   letter-spacing: 8px;
   font-size: 1.5rem;
   font-weight: 700;
-  border: 2px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: 12px;
 }
 
-.btn-primary {
-  width: 100%;
-  padding: 15px;
-  border-radius: 12px;
-  background: var(--forest);
-  color: white;
-  border: none;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
+.otp-input:focus-visible {
+  border-color: var(--primary);
+}
+
+.auth-body :deep(.ui-btn) {
   display: flex;
   justify-content: center;
   align-items: center;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: #1e3d1a;
-  transform: translateY(-2px);
-}
-
-.btn-primary:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
 }
 
 .error-msg {
@@ -276,6 +252,10 @@ input {
 
 .auth-footer p {
   cursor: pointer;
+}
+
+.auth-footer p:hover {
+  color: var(--primary);
 }
 
 @keyframes fadeIn {

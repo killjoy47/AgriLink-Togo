@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { paymentService } from '../services/paymentService';
+import BaseButton from './ui/BaseButton.vue';
 
 interface Props {
   id?: string;
-  productName: string;
+  productName?: string;
+  name?: string;
   price: number;
   quantity: string;
   location: string;
@@ -13,6 +15,7 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const displayName = props.productName || props.name || 'Produit agricole';
 
 const handleBuy = async () => {
   const phone = prompt("Entrez votre numéro TMoney/Flooz pour l'achat :");
@@ -41,16 +44,16 @@ const handleBuy = async () => {
 <template>
   <div class="product-card">
     <div class="product-image">
-      <img :src="image" :alt="productName" />
+      <img :src="image" :alt="displayName" />
       <div class="category-badge">{{ category }}</div>
     </div>
     <div class="product-info">
       <div class="location">📍 {{ location }}</div>
-      <h3>{{ productName }}</h3>
+      <h3>{{ displayName }}</h3>
       <div class="quantity">{{ quantity }} disponible</div>
       <div class="price-row">
         <span class="price">{{ price }} F CFA</span>
-        <button class="btn-buy" @click="handleBuy">Acheter</button>
+        <BaseButton size="sm" class="btn-buy" @click="handleBuy">Acheter</BaseButton>
       </div>
     </div>
   </div>
@@ -58,12 +61,14 @@ const handleBuy = async () => {
 
 <style scoped>
 .product-card {
-  background: white;
+  background: var(--surface);
   border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border);
   transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
 }
 
 .product-card:hover {
@@ -88,7 +93,7 @@ const handleBuy = async () => {
   right: 1rem;
   background: var(--primary);
   color: white;
-  padding: 0.2rem 0.8rem;
+  padding: 0.25rem 0.8rem;
   border-radius: 100px;
   font-size: 0.75rem;
   font-weight: 600;
@@ -96,6 +101,10 @@ const handleBuy = async () => {
 
 .product-info {
   padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
 }
 
 .location {
@@ -131,15 +140,6 @@ h3 {
 }
 
 .btn-buy {
-  background: var(--cta);
-  color: white;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
   font-size: 0.9rem;
-}
-
-.btn-buy:hover {
-  background: var(--cta-hover);
 }
 </style>

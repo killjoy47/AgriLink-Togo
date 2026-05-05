@@ -23,6 +23,12 @@ onMounted(() => {
 const handleLogout = async () => {
   await authService.logout()
   currentView.value = 'hero'
+  isMenuOpen.value = false
+}
+
+const setView = (view: 'hero' | 'catalog' | 'dashboard' | 'expert') => {
+  currentView.value = view
+  isMenuOpen.value = false
 }
 
 const roles = [
@@ -38,16 +44,16 @@ const roles = [
     <!-- Navigation -->
     <nav class="glass nav">
       <div class="container nav-content">
-        <div class="logo" @click="currentView = 'hero'" style="cursor: pointer">
+        <div class="logo" @click="setView('hero')" style="cursor: pointer">
           <span class="logo-icon">🌿</span>
           <span class="logo-text">AgriLink<span class="togo">Togo</span></span>
         </div>
         
         <div class="nav-links" :class="{ 'is-open': isMenuOpen }">
-          <a href="#" @click.prevent="currentView = 'hero'">Accueil</a>
-          <a href="#" @click.prevent="currentView = 'catalog'">Marché</a>
-          <a href="#" @click.prevent="currentView = 'expert'">Conseils</a>
-          <a href="#" @click.prevent="currentView = 'dashboard'">Dashboard</a>
+          <a href="#" @click.prevent="setView('hero')">Accueil</a>
+          <a href="#" @click.prevent="setView('catalog')">Marché</a>
+          <a href="#" @click.prevent="setView('expert')">Conseils</a>
+          <a href="#" @click.prevent="setView('dashboard')">Dashboard</a>
           <a href="#ussd">USSD</a>
           <div v-if="currentUser" class="user-profile">
             <span class="phone-display">{{ currentUser.phoneNumber }}</span>
@@ -56,7 +62,7 @@ const roles = [
           <button v-else class="btn-primary" @click="showAuthModal = true">S'inscrire</button>
         </div>
 
-        <button class="menu-toggle" @click="isMenuOpen = !isMenuOpen">
+        <button class="menu-toggle" @click="isMenuOpen = !isMenuOpen" :aria-expanded="isMenuOpen" aria-label="Ouvrir le menu">
           <span></span>
           <span></span>
           <span></span>
@@ -75,7 +81,7 @@ const roles = [
             <p>La première plateforme intégrée qui relie les agriculteurs ruraux, les experts et les consommateurs par Web, Mobile et USSD.</p>
             
             <div class="hero-btns">
-              <button class="btn-primary" @click="currentView = 'catalog'">Démarrer maintenant</button>
+              <button class="btn-primary" @click="setView('catalog')">Démarrer maintenant</button>
               <button class="btn-secondary">Voir comment ça marche</button>
             </div>
 
@@ -170,9 +176,11 @@ const roles = [
     <!-- PWA Updates -->
     <ReloadPrompt />
 
-    <!-- Floating Support -->
-    <button class="floating-support" title="Contacter un expert">
-      <span class="support-icon">💬</span>
+    <!-- Support Flottant -->
+    <button class="floating-support" @click="currentView = 'expert'">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
       <span class="support-text">Expert 24/7</span>
     </button>
   </div>
@@ -238,6 +246,27 @@ const roles = [
   color: var(--primary);
 }
 
+.menu-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.menu-toggle span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: var(--primary);
+  border-radius: 2px;
+}
+
 .hero {
   padding-top: 160px;
   padding-bottom: 80px;
@@ -278,15 +307,6 @@ h1 {
   display: flex;
   gap: 1rem;
   margin-bottom: 3rem;
-}
-
-.btn-secondary {
-  background: transparent;
-  border: 2px solid var(--primary);
-  color: var(--primary);
-  padding: 0.8rem 1.5rem;
-  border-radius: var(--radius-md);
-  font-weight: 600;
 }
 
 .hero-stats {
@@ -446,9 +466,41 @@ h1 {
   h1 {
     font-size: 2.5rem;
   }
-  
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
   .nav-links {
     display: none;
+    position: absolute;
+    top: 88px;
+    left: 4%;
+    width: 92%;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    padding: 1rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .nav-links a,
+  .nav-links .btn-primary {
+    width: 100%;
+    text-align: center;
+  }
+
+  .nav-links.is-open {
+    display: flex;
+  }
+
+  .user-profile {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
   }
   
   .ussd-card {

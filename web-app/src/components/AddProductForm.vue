@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { productService } from '../services/productService';
+import BaseModal from './ui/BaseModal.vue';
+import BaseButton from './ui/BaseButton.vue';
+import BaseInput from './ui/BaseInput.vue';
 
 const emit = defineEmits(['close', 'added']);
 
@@ -61,7 +64,7 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-  <div class="modal-overlay" @click.self="$emit('close')">
+  <BaseModal max-width="640px" @close="$emit('close')">
     <div class="modal-content card glass">
       <div class="form-header">
         <h2>Ajouter une récolte</h2>
@@ -72,7 +75,7 @@ const handleSubmit = async () => {
         <div class="form-grid">
           <div class="form-group full">
             <label>Nom du produit</label>
-            <input v-model="form.name" type="text" placeholder="ex: Maïs Blanc de Bassar" required />
+            <BaseInput v-model="form.name" type="text" placeholder="ex: Maïs Blanc de Bassar" required />
           </div>
 
           <div class="form-group">
@@ -98,7 +101,7 @@ const handleSubmit = async () => {
 
           <div class="form-group">
             <label>Quantité</label>
-            <input v-model="form.quantity" type="number" placeholder="ex: 50" required />
+            <BaseInput v-model="form.quantity" type="number" placeholder="ex: 50" required />
           </div>
 
           <div class="form-group">
@@ -113,7 +116,7 @@ const handleSubmit = async () => {
 
           <div class="form-group full">
             <label>Prix total (F CFA)</label>
-            <input v-model="form.price" type="number" placeholder="ex: 75000" required />
+            <BaseInput v-model="form.price" type="number" placeholder="ex: 75000" required />
           </div>
 
           <div class="form-group full">
@@ -129,37 +132,24 @@ const handleSubmit = async () => {
         </div>
 
         <div class="form-actions">
-          <button type="button" class="btn-cancel" @click="$emit('close')">Annuler</button>
-          <button type="submit" class="btn-primary" :disabled="isSubmitting">
+          <BaseButton type="button" variant="ghost" class="btn-cancel" @click="$emit('close')">Annuler</BaseButton>
+          <BaseButton type="submit" variant="primary" :disabled="isSubmitting">
             {{ isSubmitting ? 'Envoi en cours...' : 'Publier l\'offre' }}
-          </button>
+          </BaseButton>
         </div>
       </form>
     </div>
-  </div>
+  </BaseModal>
 </template>
 
 <style scoped>
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2000;
-  backdrop-filter: blur(4px);
-}
-
 .modal-content {
   width: 90%;
-  max-width: 600px;
+  max-width: 640px;
   max-height: 90vh;
   overflow-y: auto;
   padding: 2.5rem;
+  border: 1px solid var(--border);
 }
 
 .form-header {
@@ -173,6 +163,13 @@ const handleSubmit = async () => {
   background: none;
   font-size: 2rem;
   color: var(--text-muted);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.btn-close:hover {
+  background: rgba(45, 90, 39, 0.08);
 }
 
 .form-grid {
@@ -193,12 +190,18 @@ label {
   margin-bottom: 0.5rem;
 }
 
-input, select {
+select {
   width: 100%;
   padding: 0.8rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   font-family: var(--font-body);
+  background: var(--surface);
+  color: var(--text);
+}
+
+select:focus-visible {
+  border-color: var(--primary);
 }
 
 .file-upload {
@@ -206,6 +209,7 @@ input, select {
   border-radius: var(--radius-md);
   padding: 1rem;
   text-align: center;
+  background: rgba(255, 255, 255, 0.6);
 }
 
 #file-input {
@@ -231,9 +235,11 @@ input, select {
 }
 
 .btn-cancel {
-  background: transparent;
-  color: var(--text-muted);
-  font-weight: 600;
+  min-width: 120px;
+}
+
+.form-actions :deep(.ui-btn) {
+  min-width: 140px;
 }
 
 @media (max-width: 600px) {
