@@ -35,7 +35,46 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: smooth;  /* Stitched Design System */
+  --stitched-border: 2px dashed rgba(45, 90, 39, 0.3);
+  --paper: #fdfaf6;
+  --kraft: #e6d5b8;
+}
+
+.stitched-card {
+  background: var(--paper);
+  border: var(--stitched-border);
+  border-radius: 16px;
+  position: relative;
+  box-shadow: 4px 4px 0px var(--kraft);
+}
+
+.stitched-card::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  border: 1px solid rgba(45, 90, 39, 0.1);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.btn-stitched {
+  background: var(--forest);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.5);
+  font-weight: 600;
+  box-shadow: 0 4px 0 #1e3d1a;
+  transition: all 0.2s ease;
+}
+
+.btn-stitched:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #1e3d1a;
 }
 
 body {

@@ -1,16 +1,34 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import ProductCatalog from './components/ProductCatalog.vue'
 import FarmerDashboard from './components/FarmerDashboard.vue'
+import ExpertAdvice from './components/ExpertAdvice.vue'
+import AuthModal from './components/AuthModal.vue'
 import ReloadPrompt from './components/ReloadPrompt.vue'
+import { authService } from './services/authService'
+import type { User } from 'firebase/auth'
 
 const isMenuOpen = ref(false)
 const currentView = ref('hero') // 'hero', 'catalog', 'dashboard'
+const showAuthModal = ref(false)
+const currentUser = ref<User | null>(null)
+
+onMounted(() => {
+  authService.onAuthChange((user) => {
+    currentUser.value = user
+    console.log('Utilisateur actuel:', user?.phoneNumber)
+  })
+})
+
+const handleLogout = async () => {
+  await authService.logout()
+  currentView.value = 'hero'
+}
 
 const roles = [
   { title: 'Agriculteur', desc: 'Vendez vos récoltes et accédez aux conseils d\'experts.', icon: '🌱', action: () => currentView.value = 'dashboard' },
-  { title: 'Consommateur', desc: 'Achetez des produits frais directement à la source.', icon: '🛒', action: () => currentView.value = 'catalog' },
-  { title: 'Expert', desc: 'Partagez votre savoir et accompagnez les producteurs.', icon: '👨‍🔬', action: () => {} },
+  { title: 'Acheteur', desc: 'Trouvez les meilleurs produits locaux en circuit court.', icon: '🛒', action: () => currentView.value = 'catalog' },
+  { title: 'Expert', desc: 'Partagez votre savoir et accompagnez les producteurs.', icon: '👨‍🔬', action: () => currentView.value = 'expert' },
   { title: 'Transporteur', desc: 'Assurez la logistique du champ à l\'assiette.', icon: '🚛', action: () => {} }
 ]
 </script>
@@ -28,9 +46,14 @@ const roles = [
         <div class="nav-links" :class="{ 'is-open': isMenuOpen }">
           <a href="#" @click.prevent="currentView = 'hero'">Accueil</a>
           <a href="#" @click.prevent="currentView = 'catalog'">Marché</a>
+          <a href="#" @click.prevent="currentView = 'expert'">Conseils</a>
           <a href="#" @click.prevent="currentView = 'dashboard'">Dashboard</a>
           <a href="#ussd">USSD</a>
-          <button class="btn-primary">S'inscrire</button>
+          <div v-if="currentUser" class="user-profile">
+            <span class="phone-display">{{ currentUser.phoneNumber }}</span>
+            <button class="btn-logout" @click="handleLogout">Déconnexion</button>
+          </div>
+          <button v-else class="btn-primary" @click="showAuthModal = true">S'inscrire</button>
         </div>
 
         <button class="menu-toggle" @click="isMenuOpen = !isMenuOpen">
@@ -103,6 +126,11 @@ const roles = [
       <section v-if="currentView === 'dashboard'" class="container reveal">
         <FarmerDashboard />
       </section>
+
+      <!-- Expert View -->
+      <section v-if="currentView === 'expert'" class="container reveal">
+        <ExpertAdvice />
+      </section>
     </main>
 
     <!-- USSD Highlight -->
@@ -131,6 +159,13 @@ const roles = [
         </div>
       </div>
     </footer>
+
+    <!-- Auth Modal -->
+    <AuthModal 
+      v-if="showAuthModal" 
+      @close="showAuthModal = false" 
+      @success="() => { /* Actions après connexion */ }"
+    />
 
     <!-- PWA Updates -->
     <ReloadPrompt />
@@ -453,5 +488,34 @@ h1 {
 .support-text {
   font-weight: 600;
   font-size: 0.9rem;
+}
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.phone-display {
+  font-weight: 600;
+  color: var(--forest);
+  font-size: 0.9rem;
+}
+
+.btn-logout {
+  background: var(--bg-soft);
+  color: var(--forest);
+  border: 1px solid var(--border);
+  padding: 8px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: all 0.3s ease;
+}
+
+.btn-logout:hover {
+  background: #fdf2e9;
+  border-color: var(--clay);
+  color: var(--clay);
 }
 </style>
