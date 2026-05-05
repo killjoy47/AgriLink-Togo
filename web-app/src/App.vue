@@ -31,6 +31,8 @@ const setView = (view: 'hero' | 'catalog' | 'dashboard' | 'expert') => {
   isMenuOpen.value = false
 }
 
+const isActiveView = (view: 'hero' | 'catalog' | 'dashboard' | 'expert') => currentView.value === view
+
 const roles = [
   { title: 'Agriculteur', desc: 'Vendez vos récoltes et accédez aux conseils d\'experts.', icon: '🌱', action: () => currentView.value = 'dashboard' },
   { title: 'Acheteur', desc: 'Trouvez les meilleurs produits locaux en circuit court.', icon: '🛒', action: () => currentView.value = 'catalog' },
@@ -50,10 +52,10 @@ const roles = [
         </div>
         
         <div class="nav-links" :class="{ 'is-open': isMenuOpen }">
-          <a href="#" @click.prevent="setView('hero')">Accueil</a>
-          <a href="#" @click.prevent="setView('catalog')">Marché</a>
-          <a href="#" @click.prevent="setView('expert')">Conseils</a>
-          <a href="#" @click.prevent="setView('dashboard')">Dashboard</a>
+          <a href="#" :class="{ active: isActiveView('hero') }" @click.prevent="setView('hero')">Accueil</a>
+          <a href="#" :class="{ active: isActiveView('catalog') }" @click.prevent="setView('catalog')">Marche</a>
+          <a href="#" :class="{ active: isActiveView('expert') }" @click.prevent="setView('expert')">Conseils</a>
+          <a href="#" :class="{ active: isActiveView('dashboard') }" @click.prevent="setView('dashboard')">Dashboard</a>
           <a href="#ussd">USSD</a>
           <div v-if="currentUser" class="user-profile">
             <span class="phone-display">{{ currentUser.phoneNumber }}</span>
@@ -82,7 +84,7 @@ const roles = [
             
             <div class="hero-btns">
               <button class="btn-primary" @click="setView('catalog')">Démarrer maintenant</button>
-              <button class="btn-secondary">Voir comment ça marche</button>
+              <button class="btn-secondary" @click="setView('expert')">Voir comment ca marche</button>
             </div>
 
             <div class="hero-stats">
@@ -176,6 +178,8 @@ const roles = [
     <!-- PWA Updates -->
     <ReloadPrompt />
 
+    <button v-if="isMenuOpen" class="mobile-overlay" @click="isMenuOpen = false" aria-label="Fermer le menu"></button>
+
     <!-- Support Flottant -->
     <button class="floating-support" @click="currentView = 'expert'">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -240,10 +244,18 @@ const roles = [
 .nav-links a {
   font-weight: 500;
   font-size: 0.95rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .nav-links a:hover {
   color: var(--primary);
+}
+
+.nav-links a.active {
+  color: var(--primary);
+  border-bottom-color: var(--secondary);
 }
 
 .menu-toggle {
@@ -485,12 +497,20 @@ h1 {
     flex-direction: column;
     align-items: stretch;
     gap: 0.75rem;
+    z-index: 1002;
   }
 
   .nav-links a,
   .nav-links .btn-primary {
     width: 100%;
     text-align: center;
+    padding: 0.55rem;
+    border-bottom: none;
+    border-radius: 8px;
+  }
+
+  .nav-links a.active {
+    background: rgba(45, 90, 39, 0.08);
   }
 
   .nav-links.is-open {
@@ -526,6 +546,14 @@ h1 {
   box-shadow: var(--shadow-lg);
   z-index: 1000;
   border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.mobile-overlay {
+  position: fixed;
+  inset: 0;
+  border: none;
+  background: rgba(26, 28, 25, 0.18);
+  z-index: 1001;
 }
 
 .floating-support:hover {

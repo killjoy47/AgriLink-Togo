@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import { paymentService } from '../services/paymentService';
 import BaseButton from './ui/BaseButton.vue';
+import BaseModal from './ui/BaseModal.vue';
+import BaseInput from './ui/BaseInput.vue';
+import FormMessage from './ui/FormMessage.vue';
 
 interface Props {
   id?: string;
@@ -16,27 +20,48 @@ interface Props {
 
 const props = defineProps<Props>();
 const displayName = props.productName || props.name || 'Produit agricole';
+const showBuyModal = ref(false);
+const isProcessing = ref(false);
+const phone = ref('');
+const feedback = ref('');
+const feedbackType = ref<'error' | 'success' | 'info'>('info');
+
+const openBuyModal = () => {
+  feedback.value = '';
+  phone.value = '';
+  showBuyModal.value = true;
+}
 
 const handleBuy = async () => {
-  const phone = prompt("Entrez votre numéro TMoney/Flooz pour l'achat :");
-  if (!phone) return;
+  if (!phone.value.trim()) {
+    feedbackType.value = 'error';
+    feedback.value = 'Entrez un numero valide pour continuer.';
+    return;
+  }
+
+  isProcessing.value = true;
+  feedback.value = '';
 
   try {
-    const method = phone.startsWith('90') || phone.startsWith('91') || phone.startsWith('92') || phone.startsWith('93') ? 'tmoney' : 'flooz';
-    alert(`Initiation du paiement ${method.toUpperCase()} de ${props.price} F CFA...`);
+    const cleanPhone = phone.value.replace(/\s/g, '');
+    const method = cleanPhone.startsWith('90') || cleanPhone.startsWith('91') || cleanPhone.startsWith('92') || cleanPhone.startsWith('93') ? 'tmoney' : 'flooz';
     
     await paymentService.initiatePurchase(
       'id-produit', // Id à passer via props idéalement
       'id-vendeur', 
       props.price, 
-      phone, 
+      cleanPhone, 
       method
     );
-    
-    alert("Demande de paiement envoyée ! Vérifiez votre téléphone.");
+
+    feedbackType.value = 'success';
+    feedback.value = 'Demande envoyee. Verifiez votre telephone pour confirmer le paiement.';
   } catch (error) {
     console.error("Erreur achat:", error);
-    alert("Une erreur est survenue lors de l'achat.");
+    feedbackType.value = 'error';
+    feedback.value = 'Une erreur est survenue lors de l achat.';
+  } finally {
+    isProcessing.value = false;
   }
 };
 </script>
@@ -53,10 +78,28 @@ const handleBuy = async () => {
       <div class="quantity">{{ quantity }} disponible</div>
       <div class="price-row">
         <span class="price">{{ price }} F CFA</span>
-        <BaseButton size="sm" class="btn-buy" @click="handleBuy">Acheter</BaseButton>
+        <BaseButton size="sm" class="btn-buy" @click="openBuyModal">Acheter</BaseButton>
       </div>
     </div>
   </div>
+
+  <BaseModal v-if="showBuyModal" max-width="460px" @close="showBuyModal = false">
+    <div class="buy-modal">
+      <h3>Payer {{ displayName }}</h3>
+      <p class="buy-subtitle">Entrez votre numero TMoney/Flooz pour lancer le paiement de {{ price }} F CFA.</p>
+      <div class="form-group">
+        <label>Numero mobile</label>
+        <BaseInput v-model="phone" type="tel" placeholder="90 00 00 00" />
+      </div>
+      <FormMessage v-if="feedback" :variant="feedbackType">{{ feedback }}</FormMessage>
+      <div class="buy-actions">
+        <BaseButton variant="ghost" @click="showBuyModal = false">Annuler</BaseButton>
+        <BaseButton :disabled="isProcessing" @click="handleBuy">
+          {{ isProcessing ? 'Traitement...' : 'Confirmer' }}
+        </BaseButton>
+      </div>
+    </div>
+  </BaseModal>
 </template>
 
 <style scoped>
@@ -141,5 +184,28 @@ h3 {
 
 .btn-buy {
   font-size: 0.9rem;
+}
+
+.buy-modal {
+  padding: 1.5rem;
+}
+
+.buy-subtitle {
+  color: var(--text-muted);
+  margin: 0.5rem 0 1rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.buy-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1rem;
 }
 </style>
